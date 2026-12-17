@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none">
+  <defs>
+    <linearGradient id="softdevryGrad" x1="30" y1="30" x2="170" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#4f46e5" />
+    </linearGradient>
+  </defs>
+  <!-- Isometric Open Cube -->
+  <path d="M100 26 L164 63 L142 76" stroke="url(#softdevryGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M164 88 L164 137 L100 174 L36 137 L36 63 L100 26" stroke="url(#softdevryGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 63 L100 100 L100 174" stroke="url(#softdevryGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Terminal Prompt Chevron inside right face -->
+  <path d="M116 96 L142 112 L116 128" stroke="url(#softdevryGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

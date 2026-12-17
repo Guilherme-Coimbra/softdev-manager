@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "labels": {
+    "done": "ready-for-review",
+    "waiting": ["waiting"],
+    "pmWaiting": ["waiting"],
+    "repairWaiting": "waiting"
+  },
+  "permissionMode": "auto",
+  "mcp": [],
+  "disablePlugins": ["figma", "superpowers", "frontend-design", "github"],
+  "stages": [
+    { "name": "Prepare", "label": "stage:prepare", "mcp": ["notion-local"],
+      "prompt": "Prepare {repo}#{number} following docs/agents/prepare.md", "entersColumn": "Ready" },
+    { "name": "Test", "label": "stage:test", "types": ["Feature", "Bug"],
+      "prompt": "Test {repo}#{number} following docs/agents/pipeline.md", "entersColumn": "In progress" },
+    { "name": "Test review", "label": "stage:test-review", "types": ["Feature", "Bug"], "reviews": ["Test"],
+      "prompt": "Test review {repo}#{number} following docs/agents/pipeline.md" },
+    { "name": "Implement", "label": "stage:implement", "types": ["Feature", "Bug", "Task"],
+      "prompt": "Implement {repo}#{number} following docs/agents/pipeline.md", "entersColumn": "In progress" },
+    { "name": "Implementation review", "label": "stage:implement-review", "types": ["Feature", "Bug", "Task"], "reviews": ["Implement"],
+      "prompt": "Implementation review {repo}#{number} following docs/agents/pipeline.md" },
+    { "name": "Investigate", "label": "stage:investigate", "types": ["Spike"], "mcp": ["notion-local"],
+      "prompt": "Investigate {repo}#{number} following docs/agents/pipeline.md", "entersColumn": "In progress" },
+    { "name": "Final review", "label": "stage:final-review", "reviews": ["Test", "Implement", "Investigate"],
+      "prompt": "Final review {repo}#{number} following docs/agents/pipeline.md", "entersColumn": "In review" }
+  ],
+  "wip": { "org": "acme-org", "project": 1, "statusField": "Status", "limitsVariable": "WIP_LIMITS" }
+}

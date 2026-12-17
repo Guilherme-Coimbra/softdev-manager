@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "role": "issues",
+  "project": "acme-org",
+  "repos": [
+    "acme-org/api",
+    "acme-org/widgets",
+    "acme-org/client"
+  ],
+  "profile": "ollama",
+  "model": "deepseek-v4.1-flash:cloud[1m]",
+  "effort": "medium",
+  "pollSeconds": 30,
+  "maxActive": 1,
+  "maxWorking": 1,
+  "activeHours": {
+    "from": "09:00",
+    "to": "19:00",
+    "timezone": "Europe/London",
+    "days": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "stages": {
+    "Final review": {
+      "profile": "claude",
+      "model": "claude-opus-5-5",
+      "effort": "medium"
+    }
+  }
+}

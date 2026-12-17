@@ -1,0 +1,31 @@
+{
+  "name": "softdev-manager",
+  "displayName": "softdev factory",
+  "description": "Local control plane for Claude Code software-factory sessions: projects, teams, workers, PM sessions and an auditable console.",
+  "version": "0.2.0",
+  "license": "MIT",
+  "private": true,
+  "bin": {
+    "softdev": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "start": "node dist/cli.js serve",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "deploy": "sh deploy/deploy.sh",
+    "ui:check": "node scripts/ui-check.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "esbuild": "^0.24.2",
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^2.1.9"
+  }
+}

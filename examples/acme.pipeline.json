@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "labels": { "needsHuman": "needs-human-action", "done": "ready-for-human-review" },
+  "permissionMode": "auto",
+  "stages": [
+    { "name": "Prepare", "label": "agent:ready-to-prepare", "interactive": true,
+      "prompt": "Prepare {repo}#{number} following docs/agents/prepare.md", "entersColumn": "Ready" },
+    { "name": "Test", "label": "agent:ready-to-test",
+      "prompt": "Test {repo}#{number} following docs/agents/pipeline.md", "entersColumn": "In progress" },
+    { "name": "Test review", "label": "agent:ready-to-test-review",
+      "prompt": "Test review {repo}#{number} following docs/agents/pipeline.md" },
+    { "name": "Implement", "label": "agent:ready-to-implement",
+      "prompt": "Implement {repo}#{number} following docs/agents/pipeline.md", "entersColumn": "In progress" },
+    { "name": "Implementation review", "label": "agent:ready-to-implement-review",
+      "prompt": "Implementation review {repo}#{number} following docs/agents/pipeline.md" },
+    { "name": "Final review", "label": "agent:ready-to-final-review",
+      "prompt": "Final review {repo}#{number} following docs/agents/pipeline.md", "entersColumn": "In review" },
+    { "name": "Investigate", "label": "agent:ready-to-investigate",
+      "prompt": "Investigate {repo}#{number} following docs/agents/pipeline.md", "entersColumn": "In progress" }
+  ],
+  "wip": { "org": "acme-org", "project": 1, "statusField": "Status", "limitsVariable": "WIP_LIMITS" }
+}

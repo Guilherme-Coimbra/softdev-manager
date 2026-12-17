@@ -1,0 +1,111 @@
+#!/bin/sh
+# Ensures the softdev owner and local console are running. Idempotent: called by
+# the Windows shortcut, safe to press twice, and waits for the console to answer.
+#
+# When the systemd user units are installed (`softdev service install`), this starts
+# them instead of spawning processes by hand, so a crash-restart and this launcher
+# cannot produce two owners. Otherwise it falls back to the detached nohup path.
+#
+# Source of the installed copy at ~/.local/share/softdev-manager/bin/softdev-factory-start.
+
+# The Windows task starts this through `wsl --exec`, which does not read the
+# user's profile. Re-exec through a login shell so the owner/console (and their
+# gh/tmux/node lookups) inherit the same PATH a terminal would.
+if [ "${SOFTDEV_FACTORY_LOGIN:-}" != "1" ]; then
+  case "$0" in
+    /*) self=$0 ;;
+    *) self=$(pwd)/$0 ;;
+  esac
+  export SOFTDEV_FACTORY_LOGIN=1
+  exec bash -lc 'exec "$0" "$@"' "$self" "$@"
+fi
+
+set -u
+
+HOME_DIR=${HOME}
+BIN="$HOME_DIR/.local/share/softdev-manager/bin/softdev"
+JOURNAL="${XDG_DATA_HOME:-$HOME_DIR/.local/share}/softdev-manager"
+LOGDIR="$JOURNAL/logs"
+PORT=4319
+
+mkdir -p "$LOGDIR"
+
+log() {
+  printf '%s %s\n' "$(date -Is)" "$*" >>"$LOGDIR/launcher.log"
+}
+
+owner_alive() {
+  [ -f "$JOURNAL/owner.json" ] || return 1
+  pid=$(sed -n 's/.*"pid"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$JOURNAL/owner.json" | head -n 1)
+  [ -n "$pid" ] || return 1
+  kill -0 "$pid" 2>/dev/null
+}
+
+console_up() {
+  curl -fsS -m 1 -o /dev/null "http://127.0.0.1:$PORT/" 2>/dev/null
+}
+
+# `wsl --exec` does not set the systemd user bus; derive it so systemctl works.
+if [ -z "${XDG_RUNTIME_DIR:-}" ]; then
+  XDG_RUNTIME_DIR="/run/user/$(id -u)"
+  export XDG_RUNTIME_DIR
+fi
+if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ] && [ -S "$XDG_RUNTIME_DIR/bus" ]; then
+  DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+  export DBUS_SESSION_BUS_ADDRESS
+fi
+
+systemd_managed() {
+  command -v systemctl >/dev/null 2>&1 || return 1
+  systemctl --user is-enabled softdev-owner.service >/dev/null 2>&1
+}
+
+# Serialize two quick presses of the shortcut.
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$JOURNAL/.launcher.lock"
+  flock -w 120 9 || {
+    log "another launcher is still starting"
+    exit 1
+  }
+fi
+
+if systemd_managed; then
+  log "starting systemd units"
+  # `start` is a no-op for a unit that is already active.
+  systemctl --user start softdev-owner.service softdev-console.service >>"$LOGDIR/launcher.log" 2>&1 ||
+    log "systemctl start failed; see launcher.log"
+else
+  if owner_alive; then
+    log "owner already running"
+  else
+    log "starting owner"
+    nohup setsid "$BIN" serve 9>&- >>"$LOGDIR/serve.log" 2>&1 </dev/null &
+    i=0
+    while [ "$i" -lt 120 ]; do
+      owner_alive && break
+      i=$((i + 1))
+      sleep 0.25
+    done
+    owner_alive || log "owner not ready yet; see serve.log"
+  fi
+
+  if console_up; then
+    log "console already running"
+  else
+    log "starting console"
+    nohup setsid "$BIN" console --host 127.0.0.1 --port "$PORT" 9>&- >>"$LOGDIR/console.log" 2>&1 </dev/null &
+  fi
+fi
+
+i=0
+while [ "$i" -lt 240 ]; do
+  if console_up; then
+    log "console ready"
+    exit 0
+  fi
+  i=$((i + 1))
+  sleep 0.5
+done
+
+log "console did not become ready; see console.log"
+exit 1

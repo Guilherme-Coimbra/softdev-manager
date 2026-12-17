@@ -1,0 +1,35 @@
+{
+  "repos": [
+    { "path": "/home/me/dev/acme/api" },
+    { "path": "/home/me/dev/acme/widgets", "pipeline": "/home/me/pipelines/acme.pipeline.json" }
+  ],
+  "profiles": {
+    "claude": {},
+    "deepseek": {
+      "envFile": "~/.config/claude-profiles/secrets",
+      "env": {
+        "ANTHROPIC_BASE_URL": "https://api.deepseek.com/anthropic",
+        "ANTHROPIC_AUTH_TOKEN": "${DEEPSEEK_API_KEY}",
+        "ANTHROPIC_MODEL": "deepseek-chat"
+      },
+      "effort": "medium"
+    },
+    "ollama": {
+      "envFile": "~/.config/claude-profiles/secrets",
+      "env": {
+        "ANTHROPIC_BASE_URL": "https://ollama.com",
+        "ANTHROPIC_MODEL": "glm-5.3-flash"
+      },
+      "accounts": {
+        "main": { "env": { "ANTHROPIC_AUTH_TOKEN": "${OLLAMA_KEY_MAIN}" } },
+        "second": { "env": { "ANTHROPIC_AUTH_TOKEN": "${OLLAMA_KEY_SECOND}" } }
+      }
+    }
+  },
+  "defaultProfile": "claude",
+  "stages": { "Implement": { "profile": "deepseek", "effort": "high" } },
+  "pollSeconds": 30,
+  "quietMinutes": 10,
+  "claudePath": "claude",
+  "ghPath": "gh"
+}
