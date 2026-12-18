@@ -12,6 +12,8 @@ export const FAKE_GH = new URL('./fakes/gh.mjs', import.meta.url).pathname
 export const FAKE_CLAUDE = new URL('./fakes/claude.mjs', import.meta.url).pathname
 export const FAKE_TMUX = new URL('./fakes/tmux.mjs', import.meta.url).pathname
 const ACME = new URL('../examples/acme.pipeline.json', import.meta.url).pathname
+/** A stand-in MCP server entry for the test world's Claude configuration. */
+export const TEST_MCP_SERVER = { type: 'http', url: 'https://example.test/mcp' }
 
 chmodSync(FAKE_GH, 0o755)
 chmodSync(FAKE_CLAUDE, 0o755)
@@ -273,7 +275,13 @@ export function makeWorld(options: WorldOptions = {}): World {
   process.env.XDG_DATA_HOME = xdgData
   const claudeConfig = join(root, 'claude')
   mkdirSync(claudeConfig, { recursive: true })
+  // The MCP servers the example pipeline and Advisors load, so tests never depend on the developer's own Claude setup.
+  writeFileSync(join(claudeConfig, '.claude.json'), JSON.stringify({ mcpServers: { 'notion-local': TEST_MCP_SERVER } }))
   process.env.CLAUDE_CONFIG_DIR = claudeConfig
+  // The app falls back to ~/.claude.json (and may write to it): point HOME into the test world.
+  const home = join(root, 'home')
+  mkdirSync(home, { recursive: true })
+  process.env.HOME = home
   process.env.SOFTDEV_MANAGER_CONFIG = configPath
   // Never capture the developer's real login shell in tests that spawn the CLI.
   process.env.SOFTDEV_LOGIN_ENV = 'off'

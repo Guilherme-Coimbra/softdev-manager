@@ -21,7 +21,7 @@ import { writeSlackBotToken, writeSlackToken } from '../src/core/slackConfig'
 import { mutateWorkerState, readWorkerState, writeWorkerState } from '../src/core/worker'
 import { acquireClaim } from '../src/core/claims'
 import { encodeProjectDir, sessionLastActivity } from '../src/core/sessionUsage'
-import { makeOrchestrator, makeWorld, waitUntil, type TestOrchestrator, type World } from './helpers'
+import { makeOrchestrator, makeWorld, TEST_MCP_SERVER, waitUntil, type TestOrchestrator, type World } from './helpers'
 
 const ref: IssueRef = { owner: 'o', repo: 'r', number: 42 }
 
@@ -3274,7 +3274,7 @@ describe('Slack requests to a Team Manager', () => {
   it('meetings: an AI Advisor speaks from the project advisor folder with the web and Notion, no Slack and its own brief', async () => {
     await slackWorld()
     const workers = join(dirname(world.configPath), 'workers')
-    writeFileSync(join(process.env.CLAUDE_CONFIG_DIR as string, '.claude.json'), JSON.stringify({ projects: {} }))
+    writeFileSync(join(process.env.CLAUDE_CONFIG_DIR as string, '.claude.json'), JSON.stringify({ projects: {}, mcpServers: { 'notion-local': TEST_MCP_SERVER } }))
     writeFileSync(join(workers, 'acme-advisor-mary.json'), JSON.stringify({ version: 1, role: 'advisor', project: 'Acme', projectId: 'acme', teamId: 'advisory', repos: [], profile: 'claude', model: 'sonnet', persona: { name: 'Mary' } }))
     const { createMeeting, appendEntry } = await import('../src/core/meetings')
     const meeting = await createMeeting(world.journalRoot, {
