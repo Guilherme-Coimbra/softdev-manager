@@ -4,7 +4,7 @@ A local software-factory app (a small CLI plus a three-pane console/PWA) that ru
 
 Sections 1–10 and 12 specify the current **softdev-manager** behavior. Section 11 specifies the planned **softdev-agent** product vision; it is not a claim that those capabilities are already implemented. For a behavioral overview with diagrams, see `docs/ORCHESTRATION.md`; for the proposed project/worker/role model, see `docs/WORKER-LIFECYCLE.md`.
 
-Implementation order and tests: `PLAN.md`. Where this file and `PLAN.md` disagree, this file wins.
+Implementation order and tests: `history/PLAN.md`. Where this file and `history/PLAN.md` disagree, this file wins.
 
 ## 1. Terms
 

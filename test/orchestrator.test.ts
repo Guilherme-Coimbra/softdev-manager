@@ -3665,6 +3665,8 @@ describe('S6.32 worker session cap', () => {
     await waitUntil(async () => !(await harness.runner.isAlive(first)))
     world.setScenario({ hang: true })
     await harness.orchestrator.checkLiveness()
+    // Under load the continuation can start a moment after the liveness check returns.
+    await waitUntil(async () => (await runs()).length > 1)
     expect((await runs())[1]).toMatchObject({ profile: 'deepseek', model: 'deepseek-pro' })
     expect((await harness.journal.listRuns(second)).runs).toHaveLength(0)
   })

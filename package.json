@@ -4,6 +4,14 @@
   "description": "Local control plane for Claude Code software-factory sessions: projects, teams, workers, PM sessions and an auditable console.",
   "version": "0.2.0",
   "license": "MIT",
+  "author": "Guilherme Coimbra",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Guilherme-Coimbra/softdev-manager.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "private": true,
   "bin": {
     "softdev": "dist/cli.js"

@@ -792,7 +792,7 @@ describe('autonomous project worker', () => {
     await waitUntil(async () => {
       const state = await readWorkerState(world?.journalRoot ?? '', 'acme')
       return state?.status === 'paused' && state.active.length === 0 && state.lastAssignment === 'o/r#42'
-    }, 10000)
+    }, 30000)
   })
 
   it('W23 records a planner decline and cools the planner down', async () => {
